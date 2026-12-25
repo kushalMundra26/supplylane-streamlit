@@ -1,0 +1,50 @@
+{% extends 'base.html' %}{% block main %}
+<div class="entry">
+ <div class="entry-left">
+  <a href="/login/" class="logo">Supplylane</a>
+  <section class="access">
+   <h1>{% if register %}Register your business{% else %}Welcome back{% endif %}</h1>
+   <p>{% if register %}Submit your details for account approval.{% else %}Sign in to your business account.{% endif %}</p>
+   <form method="post" id="auth" class="{% if register %}registration{% endif %}">
+    {% csrf_token %}{{ form.non_field_errors }}
+    {% for field in form %}
+    <div class="field">
+     {{ field.label_tag }}
+     <div class="control">
+      {% if field.name == 'username' %}<svg><use href="#person"/></svg>{% elif field.name == 'password' %}<svg><use href="#lock"/></svg>{% endif %}
+      {{ field }}
+      {% if field.name == 'password' %}<button type="button" class="reveal" aria-label="Show password"><svg><use href="#eye"/></svg></button>{% endif %}
+     </div>
+     {{ field.errors }}
+    </div>
+    {% endfor %}
+    <button class="primary">{% if register %}Request approval{% else %}Sign in{% endif %}<svg><use href="#arrow"/></svg></button>
+   </form>
+   {% if register %}<p class="register-link"><a href="/login/">Back to sign in</a></p>{% else %}
+   <p class="register-link">New to Supplylane? <a href="/register/">Register your business</a></p>
+   <p class="register-link">Demo portal · Use fictional data only.</p>
+{% endif %}
+  </section>
+  <footer>Supplylane &nbsp; / &nbsp; B2B ordering portal</footer>
+ </div>
+ <section class="studio" aria-label="Interactive parcel">
+  <div class="mesh"></div>
+  <div class="stage">
+   <svg class="orbit" viewBox="0 0 700 500" aria-hidden="true">
+    <ellipse cx="350" cy="250" rx="377" ry="130" transform="rotate(-24 350 250)"/>
+    <ellipse cx="350" cy="250" rx="370" ry="123" transform="rotate(19 350 250)"/>
+   </svg>
+   <div class="shadow"></div>
+   <div class="parcel" aria-hidden="true">
+    <div class="face front"><i></i><span class="print">Supplylane</span><div class="handling">↑↑ &nbsp; ◇</div><div class="barcode"></div></div>
+    <div class="face right"><div class="label"><b>SL &nbsp; / &nbsp; EXPRESS</b><div class="barcode"></div>SL – 2489 – IN<hr>SHIP TO<br><strong>KOL &nbsp; 700 016</strong><div class="qr"></div></div><div class="handling">↑↑</div></div>
+    <div class="face rear"><i></i><span class="print">Supplylane</span><div class="barcode"></div></div>
+    <div class="face left"><span class="print">Supplylane</span><div class="handling">↑↑</div></div>
+    <div class="face lid"><i></i></div><div class="face bottom"><i></i></div>
+   </div>
+   <svg class="orbit foreground" viewBox="0 0 700 500" aria-hidden="true"><g transform="rotate(-24 350 250)"><path id="track" d="M-27 250a377 130 0 0 0 754 0"/><circle r="6"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle></g></svg>
+  </div>
+  <div class="caption"><h2>Bulk orders, simplified.</h2><p>From your first invoice to the final delivery.</p></div>
+  <div class="motion"><button type="button" class="pause" aria-label="Pause animation"><svg><use href="#pause"/></svg></button><span>Drag to rotate</span></div>
+ </section>
+</div>{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% block main %}
+{% if page == 'catalogue' %}
+<script defer src="/static/products.min.js"></script>
+<div class="between"><h1>Product catalogue</h1><span class="muted">{{ items|length }} products</span></div>
+<form class="filters" method="get"><input type="search" aria-label="Search products" name="q" value="{{ request.GET.q }}" placeholder="Search products…">
+<select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option {% if request.GET.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+<input type="number" name="min" min="0" placeholder="Min ₹" value="{{ request.GET.min }}" aria-label="Minimum price">
+<input type="number" name="max" min="0" placeholder="Max ₹" value="{{ request.GET.max }}" aria-label="Maximum price">
+<input type="number" name="stock" min="0" placeholder="Min stock" value="{{ request.GET.stock }}" aria-label="Minimum stock">
+<button>Filter</button><a href="/">Reset</a></form>
+<div class="grid">{% for p in items %}
+<article><div class="art"><img alt="{{ p.name }}" src="{% if p.image %}/image/{{ p.id }}/{% else %}/static/{{ p.artwork }}.svg{% endif %}"><span class="badge {% if p.stock <= p.threshold %}warn{% endif %}">{{ p.stock }} in stock</span></div>
+<div class="pad"><small>{{ p.category|upper }}</small><h2>{{ p.name }}</h2><p>{{ p.specs }}</p>
+<div class="between"><strong>₹{{ p.price|floatformat:'-2' }} <em>/ unit</em></strong><em>+ {{ p.gst }}% GST</em></div>
+<form method="post" class="buy" data-price="{{ p.price }}">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><input type="number" aria-label="Units of {{ p.name }}" name="qty" min="1" max="{{ p.stock }}" value="1" required><button name="action" value="add" {% if not co.approved or not p.stock %}disabled{% endif %}>+ Add to cart</button></form></div></article>
+{% empty %}<p>No products match. <a href="/">Clear filters</a></p>{% endfor %}</div>
+{% elif page == 'cart' %}<h1>Bulk cart</h1>
+{% if bill.qty %}<div class="split"><section class="card"><h2>Delivery address</h2>
+{% if addresses %}<form method="post" class="row">{% csrf_token %}<select name="address" aria-label="Delivery address">{% for a in addresses %}<option value="{{ a.id }}" {% if address == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select><button class="light" name="action" value="select">Apply</button></form>{% endif %}<p><a href="/account/">+ Add address</a></p>
+{% for item in bill.rows %}<hr><h3>{{ item.name }}</h3><p>₹{{ item.price }} each · {{ item.rate }}% GST · {{ item.stock }} available</p>
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{ item.id }}"><input aria-label="Quantity" name="qty" type="number" min="0" value="{{ item.n }}" required><button name="action" value="update" class="light">Update</button><b>₹{{ item.subtotal }}</b></form>{% endfor %}<p>Set quantity to 0 to remove an item.</p>
+{% if bill.qty > 250 %}<div class="notice">Admin team will contact you shortly</div>{% endif %}</section>
+{% if address %}{% include 'summary.html' %}{% endif %}</div>
+{% else %}<p>Your cart is empty. <a href="/">Browse products</a></p>{% endif %}
+{% elif page == 'account' %}<h1>{{ co.name }}</h1><div class="split"><section class="card"><h2>Delivery addresses</h2>{% for a in addresses %}<p>{{ a }}</p>{% endfor %}
+<form method="post" class="stack">{% csrf_token %}<input name="street" placeholder="Street, city and PIN" required><input name="state" placeholder="Full state name, e.g. West Bengal" required><button name="action" value="address">Add delivery address</button></form></section>
+<section class="card"><h2>Company users</h2><p>{{ co.gstin }} · {{ co.mobile }}</p>{% for p in co.profile_set.all %}<p>{{ p.user.first_name }} · {{ p.user.email }}</p>{% endfor %}<p>Contact the admin team to add users.</p></section></div>
+{% elif page == 'chat' %}<h1>Support chat</h1>
+{% if admin %}<div class="row">{% for c in companies %}<a class="btn light" href="?id={{ c.id }}">{{ c }}</a>{% endfor %}</div>{% endif %}
+{% if target %}<section class="card"><div class="between"><h2>{{ target }}</h2><a href="">Refresh</a></div>
+{% for m in thread %}<hr><b>{{ m.sender.first_name }}</b> · {{ m.created }}<p>{{ m.body }}</p>{% empty %}<p>Start a conversation.</p>{% endfor %}
+<form method="post" class="buy">{% csrf_token %}<input name="body" placeholder="Write a message" required maxlength="1000"><button>Send</button></form></section>{% endif %}
+{% elif page == 'activity' %}<h1>Activity log</h1><section class="card">{% for e in events %}<p>{{ e.created }} · {{ e.actor }} · {{ e.order|default:'' }} {{ e.detail }}</p>{% endfor %}<h2>Management changes</h2>{% for e in changes %}<p>{{ e.action_time }} · {{ e.user }} · {{ e.object_repr }} · {{ e.get_change_message }}</p>{% endfor %}</section>
+{% else %}
+{% if page == 'dashboard' %}<div class="between"><h1>{{ role }} dashboard</h1>{% if superuser %}<a class="btn" href="/export/">Export Excel ↓</a>{% endif %}</div>
+{% if finance %}<section class="card"><small>CONFIRMED SALES</small><h2>₹{{ paid }}</h2></section>{% endif %}
+{% if admin %}<section class="card"><h2>Company approvals</h2>{% for c in pending %}<form class="between" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ c.pk }}"><span>{{ c }} · {{ c.gstin }} · {{ c.mobile }} · {{ c.profile_set.first.user.first_name }} · {{ c.profile_set.first.user.email }}</span><button name="action" value="approve">Approve</button></form>{% empty %}<p>No pending registrations.</p>{% endfor %}</section>{% endif %}
+{% if warehouse %}{% for p in low %}<div class="notice">Low stock · {{ p.name }} · {{ p.stock }} remaining</div>{% endfor %}{% endif %}
+<h2>Order queue</h2>{% else %}<h1>Orders</h1>{% endif %}
+<section class="card">{% for o in orders %}<a href="/order/{{ o.pk }}/" class="order"><b>{{ o.number }}</b><span>{{ o.company }} · {{ o.created|date:"d M Y" }}</span><span>{{ o.bill.qty }} units</span><b>₹{{ o.bill.total }}</b><span class="badge">{{ o.status }} →</span></a>{% empty %}<p>No orders here yet.</p>{% endfor %}</section>
+{% if superuser and page == 'dashboard' %}<section class="card"><h2>Stock inward</h2>{% for p in items %}<form class="between" method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}">{{ p.name }} · {{ p.stock }}<div class="row"><input aria-label="Stock received" type="number" min="1" name="qty" required><button name="action" value="inward">Receive</button></div></form>{% endfor %}</section>{% endif %}
+{% endif %}{% endblock %}
+

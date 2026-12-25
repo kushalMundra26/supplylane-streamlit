@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block main %}
+<a href="/orders/">← All orders</a><div class="between"><h1>{{ o.number }}</h1><span class="badge">{{ o.status }}</span></div>
+<div class="split"><div>
+{% if not pi %}<section class="card">{% if customer %}<h2>Admin team will contact you shortly</h2>{% else %}<h2>Bulk enquiry</h2><p>{{ o.buyer.first_name }} · {{ o.company.mobile }} · {{ o.buyer.email }}</p>
+{% if o.status == 'Admin review' %}<form method="post">{% csrf_token %}<button name="action" value="contact">Mark contacted</button></form>{% endif %}{% endif %}</section>{% endif %}
+{% if pay %}<section class="card"><h2>Payment details</h2><div class="notice">Demo only. Do not send money or upload real financial information.</div>
+<img src="qr/" width="115" alt="Non-payable demo QR" style="float:right"><h3>UPI</h3><p>supplylane@demo</p><h3>Bank transfer</h3><p>Demo Bank · Supplylane<br>Account 0000000000 · IFSC DEMO0000000</p>
+{% if o.reason %}<div class="notice">Payment rejected · {{ o.reason }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}<label>UTR / transaction reference<input name="utr" required minlength="4" maxlength="64"></label><label>Screenshot · PNG or JPEG up to 5 MB<input type="file" name="proof" accept="image/png,image/jpeg" required></label><button name="action" value="submit">Submit payment proof</button></form></section>{% endif %}
+{% if finance and o.utr %}<section class="card"><h2>Payment review</h2><p>UTR {{ o.utr }} · <a href="proof/">Download screenshot</a></p>
+{% if o.status == 'Under review' %}<form method="post">{% csrf_token %}<button name="action" value="confirm">Confirm payment</button></form><hr>
+<form method="post" class="row">{% csrf_token %}<input name="reason" placeholder="Reason for rejection" required><button name="action" value="reject" class="light">Reject</button></form>{% endif %}
+{% if o.confirmed and not o.invoiced %}<form method="post">{% csrf_token %}<button name="action" value="invoice">Issue sample tax invoice</button></form>{% endif %}</section>{% endif %}
+{% if warehouse and o.confirmed and o.status != 'Delivered' %}<section class="card"><h2>Fulfilment</h2><form method="post" class="stack">{% csrf_token %}
+{% if o.status == 'Confirmed' %}<button name="action" value="pack">Mark packed</button>
+{% elif o.status == 'Packed' %}<input name="courier" required placeholder="Courier"><input name="awb" required placeholder="AWB number"><button name="action" value="dispatch">Dispatch order</button>
+{% elif o.status == 'Dispatched' %}<button name="action" value="deliver">Mark delivered</button>{% endif %}</form></section>{% endif %}
+<section class="card"><h2>{{ bill.company }}</h2><p>GSTIN {{ bill.gstin }}</p>{% for row in bill.rows %}<hr><h3>{{ row.name }}</h3><p>{{ row.n }} × ₹{{ row.price }} · {{ row.rate }}% GST · ₹{{ row.subtotal }} before tax</p>{% endfor %}
+<div class="row">{% if pi %}<a href="pi/" class="btn light">PI ↓</a>{% endif %}{% if o.confirmed %}<a class="btn light" href="receipt/">Confirmation ↓</a>{% endif %}{% if o.invoiced %}<a class="btn light" href="invoice/">Tax invoice ↓</a>{% endif %}{% if customer %}<form method="post">{% csrf_token %}<button name="action" value="reorder">Reorder</button></form>{% endif %}</div></section>
+</div><div>{% include 'summary.html' %}<section class="card"><h2>Order tracking</h2>
+{% if o.awb %}<h3>{{ o.courier }} · AWB {{ o.awb }}</h3>{% endif %}
+{% for e in o.event_set.all %}<p>● &nbsp; {{ e.detail }} &nbsp; · &nbsp; {{ e.created|date:"d M, H:i" }}</p>{% endfor %}</section></div></div>
+{% endblock %}

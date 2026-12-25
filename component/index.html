@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0}iframe{display:block;border:0;width:100%;height:100vh}
+#notice{background:#fff2d9;font:15px Arial;padding:12px}
+</style></head><body>
+<div id="notice" hidden></div>
+<iframe id="portal" title="Supplylane business portal"></iframe>
+<script>
+const frame=document.querySelector('iframe'), notice=document.querySelector('#notice')
+const send=(type,props={})=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...props},'*')
+let previous=-1, busy=false
+function submit(value){
+ if(busy)return
+ busy=true
+ send('setComponentValue',{value:{...value,version:previous},dataType:'json'})
+}
+function show(message){
+ notice.hidden=!message
+ notice.textContent=message||''
+}
+window.addEventListener('message',e=>{
+ if(e.source!==parent || e.data.type!=='streamlit:render')return
+ const a=e.data.args
+ if(previous===a.version)return
+ previous=a.version
+ busy=false
+ show(a.error)
+ if(a.attachment){
+   const link=document.createElement('a')
+   link.href='data:application/octet-stream;base64,'+a.attachment.content
+   link.download=a.attachment.name
+   link.textContent='Download '+link.download
+   notice.hidden=false
+   notice.append(link)
+   link.click()
+   return
+ }
+ const route=new URL(a.route,'https://supplylane.internal')
+ const resolve=path=>new URL(path||'',route)
+ frame.onload=()=>{
+   const doc=frame.contentDocument
+   doc.addEventListener('click',ev=>{
+     const link=ev.target.closest('a')
+     if(!link)return
+     ev.preventDefault()
+     const url=resolve(link.getAttribute('href'))
+     if(url.origin!==route.origin)return
+     submit({path:url.pathname+url.search})
+   })
+   doc.addEventListener('submit',async ev=>{
+     ev.preventDefault()
+     const f=ev.target, fields=new FormData(f,ev.submitter)
+     const url=resolve(f.getAttribute('action'))
+     if(f.method.toLowerCase()==='get'){
+        submit({path:url.pathname+'?'+new URLSearchParams(fields)})
+        return
+     }
+     let data={},file=null
+     for(const [key,v] of fields){
+       if(typeof v==='string')data[key]=v
+       else if(v.size){
+         if(v.size>5242880){show('Select an image under 5 MB.');return}
+         const content=await new Promise(resolve=>{
+            const reader=new FileReader()
+            reader.onload=()=>resolve(reader.result.split(',')[1])
+            reader.readAsDataURL(v)
+         })
+         file={key,name:v.name,mime:v.type,content}
+       }
+     }
+     submit({path:url.pathname+url.search,post:true,data,file})
+   })
+ }
+ frame.srcdoc=a.html.replaceAll('="/static/','="'+new URL('./static/',location.href).href)
+})
+const resize=()=>send('setFrameHeight',{height:Math.max(620,window.parent.innerHeight-6)})
+send('componentReady',{apiVersion:1})
+resize()
+window.addEventListener('resize',resize)
+</script></body></html>

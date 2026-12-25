@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplylane · Business orders</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/font.css"><link rel="stylesheet" href="/static/portal.css"><link rel="stylesheet" href="/static/work.css"><script defer src="/static/portal.js"></script></head>
+<body class="{% if role %}workspace{% else %}auth-page{% endif %}">{% include 'icons.html' %}
+{% if role %}
+<header><div class="wrap bar"><a class="logo" href="/">Supplylane</a>
+<nav>{% if customer %}<a href="/" class="{% if page == 'catalogue' %}on{% endif %}">Catalogue</a>{% else %}<a href="/" class="{% if page == 'dashboard' %}on{% endif %}">Dashboard</a>{% endif %}
+<a href="/orders/" class="{% if page == 'orders' %}on{% endif %}">Orders</a>
+{% if admin or customer %}<a href="/chat/" class="{% if page == 'chat' %}on{% endif %}">Chat</a>{% endif %}
+{% if customer %}<a href="/account/" class="{% if page == 'account' %}on{% endif %}">Company</a>{% endif %}
+{% if superuser %}<a href="/activity/">Activity</a><a href="/manage/">Manage ↗</a>{% endif %}</nav>
+{% if customer %}<a href="/cart/" class="btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h3l3 13h12l2-9H6"/><circle cx="10" cy="20" r="1"/><circle cx="19" cy="20" r="1"/></svg> Cart · {{ count }}</a>{% endif %}
+<form action="/logout/" method="post">{% csrf_token %}<button class="ghost">Sign out</button></form></div></header>
+<div class="wrap meta"><span>{{ co.name|default:role }} &nbsp; / &nbsp; {{ user.first_name }}</span><small>DEMO · SAMPLE DATA ONLY</small></div>
+{% endif %}
+<main class="wrap">
+{% for m in messages %}<div class="notice {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% if co and not co.approved %}<div class="notice">Your company is awaiting admin approval. Ordering is disabled.</div>{% endif %}
+{% block main %}{% endblock %}
+</main></body></html>
+

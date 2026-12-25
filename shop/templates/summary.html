@@ -1,0 +1,10 @@
+<section class="card"><h2>Order summary</h2>
+<p>{{ bill.qty }} units · {{ bill.address }}</p>
+<div class="between"><span>Product value</span>₹{{ bill.value }}</div>
+<div class="between"><span>Logistics</span>₹{{ bill.freight }}</div>
+{% for k,v in bill.taxes.items %}<div class="between"><span>{{ k }}</span>₹{{ v }}</div>{% endfor %}
+<hr><h3 class="between">Grand total <span>₹{{ bill.total }}</span></h3>
+{% if page == 'cart' and address and co.approved %}
+<p>Demo freight ₹5 per unit. GST applied to products only.</p>
+<form method="post">{% csrf_token %}<button name="action" value="checkout">{% if bill.qty > 250 %}Send request to admin{% else %}Generate proforma invoice{% endif %} →</button></form>{% endif %}
+</section>

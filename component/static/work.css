@@ -1,0 +1,53 @@
+header{background:white;border-bottom:1px solid var(--line);color:var(--ink)}
+nav a,.ghost{color:#535d70}
+nav .on{color:var(--blue);border-color:var(--blue)}
+.light,.ghost:hover{background:#edf2ff;color:#2046c3}
+.workspace main{animation:appear .45s var(--ease)}
+article,.card{box-shadow:0 2px 4px #11204e03;border-color:var(--line)}
+article{transition:box-shadow .3s,transform .4s var(--ease)}
+article:hover{box-shadow:0 14px 34px #1a2b5310;transform:translateY(-3px)}
+.art{overflow:hidden;background:radial-gradient(ellipse at top,#eff7f6,#dae7e5)}
+.art img{transition:transform .48s var(--ease);padding:10px}
+.art .badge{font-weight:550;font-size:12px;border-radius:7px}
+.pad small{letter-spacing:0;text-transform:lowercase;display:block;font-size:13px;font-weight:550}
+.pad small:first-letter{text-transform:uppercase}
+.pad h2{font-size:20px}
+.filters{background:white;padding:12px;border-radius:14px;border:1px solid var(--line)}
+.filters a{padding:0 6px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px}
+.stepper button,.stepper button:hover{background:white;color:var(--ink);padding:7px 10px;font-size:18px;box-shadow:none}
+.stepper button:hover{background:#edf2ff}
+.stepper input[type=number]{appearance:textfield;text-align:center;width:48px;border:0;padding:7px 0}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.buy>button{padding-inline:8px}
+.order{color:var(--ink);display:grid;grid-template-columns:1fr 2fr 1fr 1fr 1.2fr;transition:background .2s;padding:17px 10px}
+.order:hover{background:#f6f8ff;text-decoration:none}
+.order b:first-child{color:var(--blue)}
+.order .badge{justify-self:end}
+.order:last-child{border:none}
+@media(max-width:1050px){.entry-left{padding-inline:5%}.grid{grid-template-columns:repeat(2,1fr)}.workspace .logo{font-size:21px}.bar{gap:12px}nav{gap:14px;margin-left:1%}}
+@media(max-width:850px){
+.entry{display:flex;flex-direction:column;padding:10px;gap:20px}
+.entry-left{display:contents}
+.entry .logo{order:0;margin:12px 14px;font-size:23px}
+.studio{order:1;height:clamp(135px,22vh,195px);flex:none;border-radius:18px;justify-content:center;align-items:flex-start}
+.stage{position:absolute;right:0;width:48%;height:100%;--side:min(21cqw,12vh);transform:none}
+.caption{width:54%;text-align:left;padding:0 0 0 5%;margin-top:-26px}
+.caption h2{font-size:clamp(20px,5cqw,28px);line-height:1.15}
+.caption p,.motion span{display:none}.motion{bottom:12px;left:5%}.pause,.pause:hover{padding:5px}
+.access{order:2;padding:10px 12px 0;max-width:460px;width:100%}
+.access>p{margin-bottom:20px}.access h1{font-size:32px}
+.entry-left footer{order:3;text-align:center;margin:10px}
+.divider{margin:24px 0 14px}.roles button{padding:10px;font-size:13px}
+.order{grid-template-columns:1fr 1fr}.order span:nth-child(2){grid-column:1/-1;grid-row:2}.order .badge{grid-row:1;grid-column:2}
+}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.workspace .logo{font-size:18px;gap:4px}.workspace .logo:before{width:23px;height:22px}.bar{gap:6px}.filters{gap:6px}.filters input[type=number]{min-width:78px}.card{min-width:0}.pad{padding:18px}.bar nav{gap:14px}.bar .btn{font-size:13px}.workspace .bar form{margin-left:auto}}
+@media(max-width:390px){.roles button{padding:10px 8px;gap:6px}.registration{grid-template-columns:1fr}.stepper button{padding-inline:7px}.access .register-link{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}article:hover,.roles button:hover{transform:none}}
+
+.model img{opacity:0}
+.model canvas{position:absolute;inset:0;margin:auto;height:100%;pointer-events:none}
+.model:before{content:"";position:absolute;bottom:3%;left:27%;width:46%;height:10%;border-radius:50%;background:radial-gradient(ellipse,#1b263d3d,transparent 70%);filter:blur(3px)}
+.stage:focus-visible{outline-offset:-6px}
+@media(max-width:850px){.stage:focus-visible{outline:none}.studio:focus-within{box-shadow:inset 0 0 0 3px #a0bcff}}
+@media(max-width:440px){.roles button{padding-inline:8px}.access input{font-size:16px}}
